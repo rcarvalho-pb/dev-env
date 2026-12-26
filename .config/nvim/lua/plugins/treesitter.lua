@@ -1,53 +1,57 @@
--- O nvim-treesitter compila os parsers em runtime usando o compilador C
--- disponível no sistema (cc/gcc/clang) e :TSUpdate. Não é necessário ter o
--- binário `tree-sitter` (CLI) instalado — ele só seria necessário para gerar
--- queries/parsers customizados, o que não é o nosso caso.
-return {
-  "nvim-treesitter/nvim-treesitter",
-  branch = "main",
-  build = ":TSUpdate",
-  event = { "BufReadPost", "BufNewFile" },
-  opts = {
-    ensure_installed = {
-      "java",
-      "go",
-      "zig",
-      "kotlin",
-      "rust",
-      "ruby",
-      "javascript",
-      "typescript",
-      "tsx",
-      "html",
-      "css",
-      "templ",
-      "lua",
-      "vim",
-      "vimdoc",
-      "query",
-      "json",
-      "yaml",
-      "toml",
-      "markdown",
-      "markdown_inline",
-      "bash",
-      "regex",
-      "sql",
-      "dockerfile",
-      "gitignore",
-      "diff",
-    },
-    auto_install = true,
-    highlight = { enable = true },
-    indent = { enable = true },
-  },
-  config = function(_, opts)
-    local ts = require("nvim-treesitter")
-    if ts.install then
-      ts.install(opts.ensure_installed)
-    end
+-- atualiza os parsers quando o plugin for atualizado
+vim.api.nvim_create_autocmd("PackChanged", {
+	callback = function(ev)
+		if ev.data.spec.name == "nvim-treesitter" and ev.data.kind == "update" then
+			if not ev.data.active then
+				vim.cmd.packadd("nvim-treesitter")
+			end
+			vim.cmd("TSUpdate")
+		end
+	end,
+})
 
-    -- Usa o parser do bash para arquivos zsh
-    vim.treesitter.language.register("bash", "zsh")
-  end,
-}
+vim.pack.add({
+	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+})
+
+require("nvim-treesitter").install({
+	"go",
+	"gomod",
+	"gosum",
+	"zig",
+	"rust",
+	"c",
+	"cpp",
+	"java",
+	"javascript",
+	"typescript",
+	"tsx",
+	"lua",
+	"python",
+	"json",
+	"toml",
+	"yaml",
+	"bash",
+	"make",
+	"dockerfile",
+	"markdown",
+	"markdown_inline",
+	"xml",
+	"ini",
+	"editorconfig",
+	"properties",
+	"ssh_config",
+	"git_config",
+	"gitignore",
+	"gitcommit",
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("config_treesitter", { clear = true }),
+	callback = function(args)
+		-- só age quando existe parser para o filetype
+		if pcall(vim.treesitter.start, args.buf) then
+			vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end
+	end,
+})

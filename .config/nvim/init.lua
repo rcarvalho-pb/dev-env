@@ -1,7 +1,11 @@
--- Entry point da configuração.
--- Ordem importa: options define o <leader> ANTES de carregarmos o lazy.nvim,
--- pois os keymaps dos plugins usam <leader> na hora de serem registrados.
+vim.loader.enable()
+
+-- o leader precisa ser definido antes dos plugins
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+
 require("config.options")
 require("config.keymaps")
 require("config.autocmds")
-require("config.lazy")
+require("config.filetypes")
+require("plugins")

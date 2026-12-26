@@ -1,17 +1,5 @@
-return {
-  "folke/which-key.nvim",
-  event = "VeryLazy",
-  opts = {
-    preset = "modern",
-    spec = {
-      { "<leader>f", group = "Buscar (telescope)" },
-      { "<leader>g", group = "Git" },
-      { "<leader>h", group = "Git hunks" },
-      { "<leader>j", group = "Java" },
-      { "<leader>o", group = "Oil / arquivos" },
-      { "<leader>l", group = "LSP" },
-      { "<leader>c", group = "Code" },
-      { "<leader>d", group = "Diagnóstico" },
-    },
-  },
-}
+vim.pack.add({ "https://github.com/folke/which-key.nvim" })
+
+local wk = require("which-key")
+wk.setup()
+wk.add({ { "<leader>p", group = "plugins" } })

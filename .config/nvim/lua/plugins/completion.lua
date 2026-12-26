@@ -1,71 +1,34 @@
-return {
-  "saghen/blink.cmp",
-  version = "1.*",
-  dependencies = {
-    "rafamadriz/friendly-snippets",
-  },
-  event = { "InsertEnter", "CmdlineEnter" },
-  ---@module 'blink.cmp'
-  ---@type blink.cmp.Config
-  opts = {
-    keymap = {
-        preset = "none",
+vim.pack.add({
+	-- fixado na v1: a v2 muda a configuração
+	{ src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
+})
 
-          -- Enter para confirmar a seleção
-          ["<CR>"] = { "accept", "fallback" },
+require("blink.cmp").setup({
+	keymap = {
+		preset = "default",
+		["<CR>"] = { "accept", "fallback" },
+		["<Tab>"] = { "select_and_accept", "snippet_forward", "fallback" },
+		["<S-Tab>"] = { "snippet_backward", "fallback" },
+	}, -- <C-y> aceita, <C-n>/<C-p> navegam
 
-          -- Setas para navegar na lista
-          ["<Up>"] = { "select_prev", "fallback" },
-          ["<Down>"] = { "select_next", "fallback" },
+	completion = {
+		documentation = { auto_show = true, auto_show_delay_ms = 200 },
+		menu = {
+			draw = {
+				columns = {
+					{ "label", "label_description", gap = 1 },
+					{ "kind" },
+					{ "source_name" },
+				},
+			},
+		},
+	},
 
-          -- Teclas úteis mantidas para abrir/fechar menu e navegar em snippets/docs
-          ["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
-          ["<C-e>"] = { "hide" },
-          ["<Tab>"] = { "snippet_forward", "fallback" },
-          ["<S-Tab>"] = { "snippet_backward", "fallback" },
-          ["<C-b>"] = { "scroll_documentation_up", "fallback" },
-          ["<C-f>"] = { "scroll_documentation_down", "fallback" },
-    },
+	signature = { enabled = true },
 
-    appearance = {
-      nerd_font_variant = "mono",
-    },
+	sources = { default = { "lsp", "path", "snippets", "buffer" } },
 
-    completion = {
-      -- menu do autocomplete: mostra ícone + label + detalhe (assinatura/tipo)
-      -- quando vem do LSP, não apenas o nome que será inserido
-      menu = {
-        draw = {
-          columns = {
-            { "kind_icon" },
-            { "label", "label_description", gap = 1 },
-            { "kind" },
-          },
-        },
-      },
-      -- janela de documentação (docstring do LSP) some/aparece automaticamente
-      documentation = {
-        auto_show = true,
-        auto_show_delay_ms = 200,
-      },
-      list = { selection = { preselect = true, auto_insert = false } },
-    },
-
-    -- fontes de completion para texto normal (insert mode)
-    sources = {
-      default = { "lsp", "path", "snippets", "buffer" },
-    },
-
-    -- autocomplete também para a linha de comando (:) do próprio Neovim
-    cmdline = {
-      enabled = true,
-      keymap = { preset = "cmdline" },
-      completion = {
-        menu = { auto_show = true },
-      },
-    },
-
-    signature = { enabled = true },
-  },
-  opts_extend = { "sources.default" },
-}
+	cmdline = {
+		completion = { menu = { auto_show = true } },
+	},
+})

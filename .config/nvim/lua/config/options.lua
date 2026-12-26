@@ -1,37 +1,26 @@
-vim.g.mapleader = " "
-vim.g.maplocalleader = " "
+local o = vim.opt
 
--- desabilita alguns plugins nativos que não vamos usar
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1 -- o oil.nvim substitui o netrw como explorador de arquivos
+o.number = true
+o.relativenumber = true
+o.cursorline = true
+o.signcolumn = "yes"
+o.scrolloff = 8
+o.wrap = false
+o.winborder = "rounded"
 
-local opt = vim.opt
+o.expandtab = true
+o.shiftwidth = 4
+o.tabstop = 4
+o.smartindent = true
 
-opt.number = true
-opt.relativenumber = true
-opt.mouse = "a"
-opt.clipboard = "unnamedplus"
-opt.breakindent = true
-opt.undofile = true
-opt.ignorecase = true
-opt.smartcase = true
-opt.signcolumn = "yes"
-opt.updatetime = 250
-opt.timeoutlen = 300
-opt.splitright = true
-opt.splitbelow = true
-opt.list = true
-opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
-opt.inccommand = "split"
-opt.cursorline = true
-opt.scrolloff = 8
-opt.termguicolors = true
+o.ignorecase = true
+o.smartcase = true
 
-opt.expandtab = true
-opt.shiftwidth = 4
-opt.tabstop = 4
-opt.smartindent = true
-opt.wrap = false
+o.splitright = true
+o.splitbelow = true
 
-opt.confirm = true
-opt.completeopt = { "menu", "menuone", "noselect" }
+o.undofile = true
+o.swapfile = false
+o.confirm = true
+o.updatetime = 250
+o.clipboard = "unnamedplus"
