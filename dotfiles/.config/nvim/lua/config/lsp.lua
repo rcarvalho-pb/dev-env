@@ -1,10 +1,12 @@
+-- Diagnósticos ---------------------------------------------------------------
 vim.diagnostic.config({
 	virtual_text = true,
 	severity_sort = true,
 })
 
--- ajustes por servidor (principalmente inlay hints)
+-- Ajustes por servidor -------------------------------------------------------
 vim.lsp.config("gopls", {
+	filetypes = { "go", "gomod", "gowork" },
 	settings = {
 		gopls = {
 			hints = {
@@ -14,6 +16,10 @@ vim.lsp.config("gopls", {
 			},
 		},
 	},
+})
+
+vim.lsp.config("clangd", {
+	filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
 })
 
 vim.lsp.config("lua_ls", {
@@ -39,7 +45,7 @@ vim.lsp.config("vtsls", {
 
 vim.lsp.inlay_hint.enable(true)
 
--- remove os atalhos globais padrão: eles só devem existir com LSP ativo
+-- Atalhos (só existem com LSP ativo) -----------------------------------------
 for _, lhs in ipairs({ "grn", "gra", "grr", "gri", "grt", "grx", "gO" }) do
 	pcall(vim.keymap.del, "n", lhs)
 end
@@ -67,11 +73,42 @@ local keys = {
 
 local group = vim.api.nvim_create_augroup("config_lsp", { clear = true })
 
+-- pede os inlay hints de novo (contorno: não apareciam ao abrir o arquivo)
+local function refresh_hints(client, buf)
+	if not vim.api.nvim_buf_is_valid(buf) or client:is_stopped() then
+		return
+	end
+	local method = "workspace/inlayHint/refresh"
+	vim.lsp.handlers[method](nil, nil, { client_id = client.id, method = method })
+end
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = group,
 	callback = function(args)
 		for _, k in ipairs(keys) do
 			vim.keymap.set(k[1], k[2], k[3], { buffer = args.buf, desc = k[4] })
+		end
+
+		local client = vim.lsp.get_client_by_id(args.data.client_id)
+		if not client then
+			return
+		end
+
+		if client.name == "clangd" then
+			vim.keymap.set(
+				"n",
+				"<leader>ch",
+				"<cmd>LspClangdSwitchSourceHeader<CR>",
+				{ buffer = args.buf, desc = "Alternar .c e .h" }
+			)
+		end
+
+		if client:supports_method("textDocument/inlayHint") then
+			for _, delay in ipairs({ 1000, 5000 }) do
+				vim.defer_fn(function()
+					refresh_hints(client, args.buf)
+				end, delay)
+			end
 		end
 	end,
 })
@@ -87,10 +124,29 @@ vim.api.nvim_create_autocmd("LspDetach", {
 		for _, k in ipairs(keys) do
 			pcall(vim.keymap.del, k[1], k[2], { buffer = args.buf })
 		end
+		pcall(vim.keymap.del, "n", "<leader>ch", { buffer = args.buf })
 	end,
 })
 
--- liga e desliga o LSP (global, para conseguir religar)
+-- Progresso ------------------------------------------------------------------
+vim.api.nvim_create_autocmd("LspProgress", {
+	group = group,
+	callback = function(ev)
+		local client = vim.lsp.get_client_by_id(ev.data.client_id)
+		local value = ev.data.params.value
+		if not client or type(value) ~= "table" then
+			return
+		end
+
+		local message = value.kind == "end" and "pronto" or value.title or value.message or "carregando"
+		vim.notify(message, vim.log.levels.INFO, {
+			id = "lsp_" .. client.id,
+			title = client.name,
+		})
+	end,
+})
+
+-- Liga e desliga o LSP (global, para conseguir religar) ----------------------
 local disabled
 vim.keymap.set("n", "<leader>tl", function()
 	if disabled then
@@ -106,11 +162,3 @@ vim.keymap.set("n", "<leader>tl", function()
 		disabled = names
 	end
 end, { desc = "LSP" })
-
-vim.lsp.config("clangd", {
-	filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
-})
-
-vim.lsp.config("gopls", {
-	filetypes = { "go", "gomod", "gowork" },
-})
